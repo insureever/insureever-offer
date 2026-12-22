@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INSUREEVER - Insurance & Investment Solutions</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- QRCode.js Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              navy: '#1B2430',
+              charcoal: '#2A2E33',
+              slate: '#555A5E',
+              royal: '#11629A',
+              blue: '#1675B6',
+              accent: '#D89A36',
+              emerald: '#10b981',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+    }
+    /* Custom selectable vehicle card */
+    .vehicle-card.active {
+      border-color: #11629A;
+      background-color: #eff6ff;
+      color: #2A2E33;
+      box-shadow: 0 4px 12px rgba(17, 98, 154, 0.15);
+    }
+    /* Custom selectable interest & member pills */
+    .pill-checkbox input:checked + span {
+      background-color: #11629A;
+      color: #ffffff;
+      border-color: #11629A;
+      box-shadow: 0 2px 8px rgba(17, 98, 154, 0.2);
+    }
+    .member-pill input:checked + span {
+      background-color: #2A2E33;
+      color: #D89A36;
+      border-color: #2A2E33;
+    }
+    /* Print styles for QR Poster */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      body.print-poster #printable-poster,
+      body.print-poster #printable-poster * {
+        visibility: visible;
+      }
+      body.print-poster #printable-poster {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: 2px solid #2A2E33 !important;
+      }
+      body.print-calendar #printable-calendar,
+      body.print-calendar #printable-calendar * {
+        visibility: visible;
+      }
+      body.print-calendar #printable-calendar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        max-width: 100% !important;
+        box-shadow: none !important;
+        border: 2px solid #11629A !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+    /* Smooth fade-in animation */
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Navigation & Crisp White Brand Logo Header -->
+  <header class="bg-white border-b-2 border-[#11629A]/15 sticky top-0 z-40 shadow-sm no-print">
+    <div class="max-w-3xl mx-auto px-4 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <!-- Original INSUREEVER Inline SVG Logo -->
+      <div class="flex items-center gap-3">
+        <div class="bg-white px-2 py-1 rounded-lg">
+          <svg viewBox="0 0 360 220" class="h-12 sm:h-14 w-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="INSUREEVER Logo">
+            <!-- Top outer chevron (warm golden amber) -->
+            <polyline points="105,78 180,14 255,78" fill="none" stroke="#D89A36" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter" />
+            <!-- Top inner chevron (dark charcoal grey) -->
+            <polyline points="128,78 180,35 232,78" fill="none" stroke="#555A5E" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter" />
+            <!-- Center Wordmark -->
+            <text x="180" y="122" text-anchor="middle" fill="#2A2E33" font-family="Georgia, 'Times New Roman', serif" font-size="38" letter-spacing="5.3">INSUREEVER</text>
+            <!-- Bottom inner chevron (dark charcoal grey) -->
+            <polyline points="128,142 180,185 232,142" fill="none" stroke="#555A5E" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter" />
+            <!-- Bottom outer chevron (deep steel blue) -->
+            <polyline points="105,142 180,206 255,142" fill="none" stroke="#11629A" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter" />
+          </svg>
+        </div>
+        <div class="hidden sm:block border-l border-slate-200 pl-3">
+          <p class="text-xs font-bold text-[#2A2E33] leading-tight">Insurance &amp; Investment</p>
+          <p class="text-[11px] text-[#555A5E] leading-tight mt-0.5">Solutions You Can Trust</p>
+        </div>
+      </div>
+
+      <!-- Tab Switcher -->
+      <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 w-full sm:w-auto">
+        <button id="tab-form-btn" onclick="switchTab('form')"
+          class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-[#11629A] text-white shadow">
+          <i class="fa-solid fa-file-signature mr-1.5"></i>Customer Form
+        </button>
+        <button id="tab-qr-btn" onclick="switchTab('qr')"
+          class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all text-[#2A2E33] hover:text-[#11629A]">
+          <i class="fa-solid fa-qrcode mr-1.5"></i>QR Code Poster
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6">
+
+    <!-- Custom Toast Message Box (No alert()) -->
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl text-sm font-medium flex items-center gap-2.5 border border-slate-700">
+      <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+      <span id="toast-msg">Message</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VIEW 1: CUSTOMER INTAKE FORM (DEFAULT)     -->
+    <!-- ========================================== -->
+    <section id="view-form" class="fade-in space-y-6">
+
+      <!-- Welcome & Offer Hero Banner -->
+      <div class="bg-gradient-to-br from-brand-navy via-brand-royal to-brand-blue text-white rounded-2xl p-6 shadow-lg relative overflow-hidden">
+        <div class="absolute -right-8 -top-8 w-36 h-36 bg-amber-400/15 rounded-full blur-xl"></div>
+        <div class="relative z-10">
+          <span class="inline-flex items-center gap-1.5 bg-white/15 border border-white/20 text-amber-300 text-xs font-bold px-3 py-1 rounded-full mb-3">
+            <i class="fa-solid fa-heart"></i> Thanks for connecting with INSUREEVER!
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+            Unlock Exclusive <span class="text-amber-400">New Year 2027</span> Rewards
+          </h2>
+          <p class="text-slate-200 text-sm mt-2 max-w-xl">
+            Motor, Health &amp; Life Insurance | Mutual Funds &amp; SIP. Fill your details below to claim your gifts instantly.
+          </p>
+
+          <!-- 2 Offer Pills -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+            <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-3 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg bg-amber-400 text-brand-navy flex items-center justify-center text-lg shrink-0">
+                <i class="fa-solid fa-calendar-days"></i>
+              </div>
+              <div>
+                <p class="text-xs text-amber-300 font-bold uppercase tracking-wide">Offer 1 • Guaranteed</p>
+                <p class="text-sm font-semibold">Free New Year 2027 Calendar</p>
+              </div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-3 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg bg-emerald-400 text-brand-navy flex items-center justify-center text-lg shrink-0">
+                <i class="fa-solid fa-tags"></i>
+              </div>
+              <div>
+                <p class="text-xs text-emerald-300 font-bold uppercase tracking-wide">Offer 2 • Referral Bonus</p>
+                <p class="text-sm font-semibold">Upto ₹1,000/- Discount</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Intake Form Card -->
+      <form id="customer-form" onsubmit="handleFormSubmit(event)" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-7">
+
+        <!-- Section 1: Personal Details -->
+        <div>
+          <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+            <span class="w-7 h-7 rounded-lg bg-brand-navy text-white text-xs font-bold flex items-center justify-center">1</span>
+            <h3 class="text-lg font-bold text-brand-navy">Personal Details</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="vehicle-details" class="block text-sm font-semibold text-slate-700 mb-1.5">Vehicle Registration No. / Model Details</label>
+              <input type="text" id="vehicle-details" placeholder="e.g. HR-51-AB-1234 | Honda Activa 6G / Maruti Swift"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-royal focus:border-brand-royal outline-none transition text-sm" />
+            </div>
+            <div>
+              <label for="renewal-month" class="block text-sm font-semibold text-slate-700 mb-1.5">Next Policy Renewal Month (Optional)</label>
+              <select id="renewal-month"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-brand-royal focus:border-brand-royal outline-none transition text-sm">
+                <option value="">Select Month</option>
+                <option value="January">January</option>
+                <option value="February">February</option>
+                <option value="March">March</option>
+                <option value="April">April</option>
+                <option value="May">May</option>
+                <option value="June">June</option>
+                <option value="July">July</option>
+                <option value="August">August</option>
+                <option value="September">September</option>
+                <option value="October">October</option>
+                <option value="November">November</option>
+                <option value="December">December</option>
+                <option value="Not Sure / No Active Policy">Not Sure / No Active Policy</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="renewalDate" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Exact Renewal Date (For Auto-Reminder) <span class="text-xs font-normal text-slate-500">— Optional</span>
+              </label>
+              <input type="date" id="renewalDate" title="We'll set a reminder on your calendar so you never miss a renewal"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-brand-royal focus:border-brand-royal outline-none transition text-sm" />
+              <p class="text-[11px] text-slate-500 mt-1">
+                <i class="fa-solid fa-bell text-amber-500 mr-1"></i>We'll set a reminder on your calendar so you never miss a renewal (7 days &amp; 1 day before).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit"
+          class="w-full bg-gradient-to-r from-brand-navy via-brand-royal to-brand-blue hover:from-brand-royal hover:to-brand-navy text-white font-bold text-base py-4 rounded-xl shadow-lg hover:shadow-xl transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+          <i class="fa-solid fa-gift text-amber-400"></i> Submit &amp; Claim Offers
+        </button>
+      </form>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: THANK YOU & OFFERS CLAIM SCREEN    -->
+    <!-- ========================================== -->
+    <section id="view-success" class="hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-8 text-center">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-4 shadow-inner">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-brand-navy">
+          Thank You, <span id="success-name" class="text-brand-royal">Customer</span>!
+        </h2>
+        <p class="text-slate-600 text-sm mt-2 max-w-md mx-auto">
+          Your details are ready. Please tap the green button below to send your details to <strong>INSUREEVER</strong> on WhatsApp and confirm your rewards!
+        </p>
+
+        <!-- Offers Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 text-left">
+          <!-- Offer 1: 2027 Calendar Summary Card -->
+          <div class="rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-brand-navy to-brand-royal text-white p-4 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider bg-amber-400 text-brand-navy px-2.5 py-0.5 rounded-full">Offer 1 Claimed</span>
+                <i class="fa-solid fa-calendar-check text-amber-400 text-lg"></i>
+              </div>
+              <h3 class="text-lg font-extrabold">New Year <span class="text-amber-400">2027</span> Calendar</h3>
+              <p class="text-xs text-slate-200 mt-1">Your full 12-month INSUREEVER 2027 digital calendar is ready below to save or print.</p>
+            </div>
+            <button type="button" onclick="printCalendar()"
+              class="mt-4 w-full bg-amber-400 hover:bg-amber-300 text-brand-navy font-bold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow">
+              <i class="fa-solid fa-print"></i> Save / Print 2027 Calendar
+            </button>
+          </div>
+
+          <!-- Offer 2: Discount Voucher -->
+        <!-- Full 12-Month Printable 2027 Calendar Card -->
+        <div id="printable-calendar" class="mt-6 bg-white rounded-2xl border-2 border-[#11629A] overflow-hidden shadow-sm text-left">
+          <div class="bg-white border-b-2 border-[#D89A36]/50 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <svg viewBox="0 0 360 220" class="h-10 w-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="INSUREEVER Logo">
+                <polyline points="105,78 180,14 255,78" fill="none" stroke="#D89A36" stroke-width="7.5" stroke-linecap="square" stroke-linejoin="miter" />
+                <polyline points="128,78 180,35 232,78" fill="none" stroke="#555A5E" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter" />
+                <text x="180" y="122" text-anchor="middle" fill="#2A2E33" font-family="Georgia, 'Times New Roman', serif" font-size="38" letter-spacing="5.3">INSUREEVER</text>
+                <polyline points="128,142 180,185 232,142" fill="none" stroke="#555A5E" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter" />
+                <polyline points="105,142 180,206 255,142" fill="none" stroke="#11629A" stroke-width="7.5" stroke-linecap="square" stroke-linejoin="miter" />
+              </svg>
+              <div>
+                <p class="text-[11px] font-bold text-[#2A2E33] uppercase tracking-wider">New Year Calendar</p>
+                <p class="text-lg font-extrabold text-[#11629A] leading-none">2027</p>
+              </div>
+            </div>
+            <div class="text-center sm:text-right">
+              <p class="text-[10px] font-bold text-[#555A5E] uppercase tracking-wide">Motor • Health • Life • Mutual Funds • SIP</p>
+              <p class="text-xs font-bold text-[#2A2E33]">9910182157 | insureever@gmail.com</p>
+            </div>
+          </div>
+
+          <div id="calendar-2027-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 p-3 bg-slate-50">
+            <!-- Dynamically populated with accurate 2027 month alignments -->
+          </div>
+        </div>
+
+        <!-- Summary of Selected Interests & Review Request -->
+        <div id="success-extras" class="hidden mt-4 bg-slate-50 border border-slate-200 rounded-2xl p-4 text-left space-y-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-brand-royal">Your Selected Preferences</p>
+          <div id="summary-renewal" class="hidden text-sm text-slate-700"></div>
+          <div id="summary-interests" class="hidden text-sm text-slate-700"></div>
+          <div id="summary-review" class="hidden text-sm text-slate-700"></div>
+        </div>
+
+        <!-- Customer 1-Tap Auto-Reminder Calendar Card -->
+        <div id="customer-reminder-card" class="mt-4 bg-blue-50/80 border-2 border-blue-200 rounded-2xl p-4 text-left shadow-sm">
+          <div class="flex items-start gap-3 mb-3">
+            <div class="w-10 h-10 rounded-xl bg-[#11629A] text-white flex items-center justify-center text-lg shrink-0 shadow-sm">
+              <i class="fa-solid fa-bell"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-brand-navy">Set Auto-Reminder in Your Calendar</h3>
+              <p id="reminder-date-label" class="text-xs text-slate-600 mt-0.5">
+                Get notified <strong>7 days &amp; 1 day before</strong> your renewal with INSUREEVER contact details (9910182157).
+              </p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="downloadICSReminder()"
+              class="w-full bg-[#11629A] hover:bg-brand-navy text-white font-bold text-xs py-3 px-4 rounded-xl shadow transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-calendar-plus text-amber-300 text-sm"></i> Download Calendar Reminder (.ics)
+            </button>
+            <button type="button" onclick="openGoogleCalendarReminder()"
+              class="w-full bg-white hover:bg-blue-50 text-[#11629A] border-2 border-[#11629A] font-bold text-xs py-3 px-4 rounded-xl transition flex items-center justify-center gap-2">
+              <i class="fa-brands fa-google text-sm"></i> Add to Google Calendar
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="mt-7 space-y-3">
+          <button type="button" onclick="openWhatsApp()"
+            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base py-4 rounded-xl shadow-lg transition flex items-center justify-center gap-2.5">
+            <i class="fa-brands fa-whatsapp text-2xl"></i> Send Details on WhatsApp (9910182157)
+          </button>
+
+          <button type="button" onclick="shareOfferWithFriends()"
+            class="w-full bg-[#11629A] hover:bg-brand-navy text-white font-bold text-sm py-3.5 rounded-xl shadow transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-share-nodes text-amber-300"></i> Share Offer with 3 Friends on WhatsApp
+          </button>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" onclick="copySubmissionText()"
+              class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm py-3 rounded-xl border border-slate-300 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-copy"></i> Copy Details
+            </button>
+            <button type="button" onclick="resetToForm()"
+              class="w-full bg-white hover:bg-slate-50 text-brand-royal font-semibold text-sm py-3 rounded-xl border border-brand-royal transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-rotate-left"></i> Fill Another Form
+            </button>
+          </div>
+        </div>
+
+        <!-- Brand Contact Strip -->
+        <div class="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-slate-600">
+          <span><i class="fa-solid fa-phone text-brand-royal mr-1"></i>9910182157</span>
+          <span><i class="fa-solid fa-envelope text-brand-royal mr-1"></i>insureever@gmail.com</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 3: PRINTABLE QR CODE POSTER           -->
+    <!-- ========================================== -->
+    <section id="view-qr" class="hidden fade-in space-y-5">
+
+      <!-- URL Customizer Card (Hidden on Print) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm no-print">
+        <label for="qr-url-input" class="block text-sm font-bold text-brand-navy mb-1.5">
+          <i class="fa-solid fa-link mr-1 text-brand-royal"></i> QR Code Target URL
+        </label>
+        <p class="text-xs text-slate-500 mb-2.5">Defaults to this page URL. You can also paste your hosted website link or WhatsApp redirect link below.</p>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="text" id="qr-url-input"
+            class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-royal outline-none" />
+          <button type="button" onclick="generateQR()"
+            class="bg-brand-royal hover:bg-brand-navy text-white font-semibold text-sm px-5 py-2 rounded-xl transition shrink-0">
+            Update QR
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Poster Card -->
+      <div id="printable-poster" class="bg-white rounded-3xl shadow-xl border-4 border-[#11629A] overflow-hidden max-w-lg mx-auto">
+        <!-- Poster Header with Crisp White Original Logo -->
+        <div class="bg-white border-b-2 border-[#D89A36]/40 px-6 pt-6 pb-4 text-center">
+          <div class="inline-flex items-center gap-2 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full text-[11px] font-bold text-[#2A2E33] mb-3">
+            <i class="fa-solid fa-shield-halved text-[#11629A]"></i> TRUSTED FINANCIAL ADVISOR
+          </div>
+          <div class="flex justify-center">
+            <svg viewBox="0 0 360 220" class="w-60 sm:w-72 h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="INSUREEVER Original Logo">
+              <polyline points="105,78 180,14 255,78" fill="none" stroke="#D89A36" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter" />
+              <polyline points="128,78 180,35 232,78" fill="none" stroke="#555A5E" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter" />
+              <text x="180" y="122" text-anchor="middle" fill="#2A2E33" font-family="Georgia, 'Times New Roman', serif" font-size="38" letter-spacing="5.3">INSUREEVER</text>
+              <polyline points="128,142 180,185 232,142" fill="none" stroke="#555A5E" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter" />
+              <polyline points="105,142 180,206 255,142" fill="none" stroke="#11629A" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter" />
+            </svg>
+          </div>
+          <p class="text-xs font-semibold text-[#555A5E] mt-1 tracking-widest uppercase">Your Insurance &amp; Investment Partner</p>
+        </div>
+
+        <!-- Poster Body -->
+        <div class="p-6 text-center space-y-5">
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3">
+            <p class="text-brand-navy font-extrabold text-lg leading-snug">
+              Scan to Get Free <span class="text-amber-600">New Year 2027 Calendar</span>, <span class="text-brand-royal">Free Policy Review</span> &amp; <span class="text-emerald-600">Upto ₹1,000/- Discount!</span>
+            </p>
+          </div>
+
+          <!-- QR Code Container -->
+          <div class="flex flex-col items-center justify-center">
+            <div class="p-4 bg-white rounded-2xl border-2 border-slate-200 shadow-inner inline-block">
+              <div id="qrcode"></div>
+            </div>
+            <p class="text-xs font-semibold text-slate-500 mt-2.5">
+              <i class="fa-solid fa-camera mr-1"></i> Open Phone Camera / Google Lens to Scan
+            </p>
+          </div>
+
+          <!-- Services Badges -->
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Our Services</p>
+            <div class="flex flex-wrap justify-center gap-2">
+              <span class="bg-blue-50 text-brand-royal border border-blue-200 text-xs font-bold px-3 py-1 rounded-full">Motor Insurance</span>
+              <span class="bg-blue-50 text-brand-royal border border-blue-200 text-xs font-bold px-3 py-1 rounded-full">Health Insurance</span>
+              <span class="bg-blue-50 text-brand-royal border border-blue-200 text-xs font-bold px-3 py-1 rounded-full">Life Insurance</span>
+              <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-1 rounded-full">Mutual Funds</span>
+              <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-1 rounded-full">SIP</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Poster Footer -->
+        <div class="bg-brand-navy text-white px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm font-bold">
+          <div class="flex items-center gap-2">
+            <i class="fa-brands fa-whatsapp text-emerald-400 text-lg"></i>
+            <span>9910182157</span>
+          </div>
+          <div class="flex items-center gap-2 text-amber-300">
+            <i class="fa-solid fa-envelope"></i>
+            <span>insureever@gmail.com</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Print Button -->
+      <div class="max-w-lg mx-auto no-print">
+        <button type="button" onclick="printPoster()"
+          class="w-full bg-brand-navy hover:bg-brand-royal text-white font-bold py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-print"></i> Print / Save QR Poster
+        </button>
+      </div>
+
+      <!-- Saved Leads (Local) & CSV Export Admin Card -->
+      <div class="max-w-lg mx-auto bg-white rounded-2xl border border-slate-200 p-4 shadow-sm no-print flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3 text-left">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-database"></i>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-brand-navy">Saved Leads (Local)</p>
+            <p class="text-xs text-slate-500"><span id="saved-leads-count" class="font-bold text-[#11629A]">0</span> leads captured on this device</p>
+          </div>
+        </div>
+        <button type="button" onclick="downloadLeadsCSV()"
+          class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-2 shrink-0">
+          <i class="fa-solid fa-file-csv text-sm"></i> Download Leads (CSV)
+        </button>
+      </div>
+
+      <!-- Owner's Google Calendar Sync + Email Notification Setup Box -->
+      <div class="max-w-lg mx-auto bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm no-print space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-brand-navy">Auto-Sync to Your Google Calendar &amp; Email (Free Setup)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Save every lead to Google Sheets, add renewal reminders to your Google Calendar &amp; get instant email alerts at <strong>insureever@gmail.com</strong>.</p>
+            </div>
+          </div>
+        </div>
+
+        <ol class="text-xs text-slate-700 space-y-1.5 list-decimal list-inside bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <li>Open a new <strong>Google Sheet</strong> → <strong>Extensions</strong> → <strong>Apps Script</strong>.</li>
+          <li>Paste the code below &amp; click <strong>Deploy → New Deployment → Web App</strong> (Access: <em>Anyone</em>).</li>
+          <li>Copy the Web App URL and paste it into <code class="bg-slate-200 px-1.5 py-0.5 rounded text-[11px] font-mono">GOOGLE_SHEET_WEBHOOK_URL</code> inside this HTML file.</li>
+        </ol>
+
+        <div class="relative">
+          <textarea id="apps-script-code" readonly rows="10"
+            class="w-full font-mono text-[11px] leading-relaxed bg-slate-900 text-emerald-300 rounded-xl p-3.5 border border-slate-700 focus:outline-none">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+
+  // 1. Append lead row to Google Sheet
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow([
+      "Timestamp", "Name", "Mobile", "Address", "Vehicle Type",
+      "Vehicle Details", "Renewal Month", "Exact Renewal Date",
+      "Interests", "For Whom", "Free Policy Review", "References", "Discount Unlocked"
+    ]);
+  }
+  sheet.appendRow([
+    data.timestamp, data.name, data.mobile, data.address, data.vehicleType,
+    data.vehicleDetails, data.renewalMonth, data.renewalDate,
+    data.interests, data.interestFor, data.policyReview, data.references, data.discountUnlocked
+  ]);
+
+  // 2. Create Google Calendar event on renewal date (with 7-day & 1-day reminders)
+  if (data.renewalDateISO) {
+    var cal = CalendarApp.getDefaultCalendar();
+    var rDate = new Date(data.renewalDateISO + "T09:00:00");
+    var title = "INSUREEVER Renewal: " + data.name + " (" + data.vehicleType + ")";
+    var desc = "Customer: " + data.name + "\nMobile: " + data.mobile +
+               "\nVehicle: " + data.vehicleDetails + "\nInterests: " + data.interests +
+               "\nReview Requested: " + data.policyReview;
+    var event = cal.createAllDayEvent(title, rDate, { description: desc });
+    event.addEmailReminder(10080); // 7 days before
+    event.addPopupReminder(1440);  // 1 day before
+  }
+
+  // 3. Send instant Email Notification to INSUREEVER
+  MailApp.sendEmail({
+    to: "insureever@gmail.com",
+    subject: "New Lead: " + data.name + " (" + data.vehicleType + ") - INSUREEVER",
+    body: "New lead submitted via QR Form!\n\n" +
+          "Name: " + data.name + "\nMobile: " + data.mobile + "\nAddress: " + data.address +
+          "\nVehicle: " + data.vehicleType + " - " + data.vehicleDetails +
+          "\nRenewal Date: " + (data.renewalDate || data.renewalMonth) +
+          "\nInterests: " + data.interests + "\nFor Whom: " + data.interestFor +
+          "\nFree Policy Review: " + data.policyReview +
+          "\nReferences: " + data.references + "\nDiscount Unlocked: " + data.discountUnlocked
+  });
+
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</textarea>
+        </div>
+
+        <button type="button" id="copy-script-btn" onclick="copyAppsScriptCode()"
+          class="w-full bg-[#11629A] hover:bg-brand-navy text-white font-bold text-xs py-3 rounded-xl transition flex items-center justify-center gap-2 shadow">
+          <i class="fa-solid fa-copy"></i> <span>Copy Apps Script Code</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print">
+    <p>&copy; 2026-2027 <strong>INSUREEVER</strong> • Insurance &amp; Investment Solutions | 9910182157 | insureever@gmail.com</p>
+  </footer>
+
+  <script>
+    let qrInstance = null;
+    let lastFormattedMessage = "";
+    let lastReminderData = null;
+
+    // Optional: Paste your deployed Google Apps Script Web App URL here to auto-save leads to Google Sheets
+    const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzxLmGaB-KrtUlFI6AXRM3rqdqLpIOHTmzQDxrkp_at48QUsl_taRDU1d-8Qso4wis/exec";
+    const LEADS_STORAGE_KEY = "insureever_saved_leads_v1";
+
+    // Switch between Customer Form and QR Code Poster tabs
+    function switchTab(tab) {
+      const formView = document.getElementById('view-form');
+      const successView = document.getElementById('view-success');
+      const qrView = document.getElementById('view-qr');
+      const formBtn = document.getElementById('tab-form-btn');
+      const qrBtn = document.getElementById('tab-qr-btn');
+
+      if (tab === 'qr') {
+        formView.classList.add('hidden');
+        successView.classList.add('hidden');
+        qrView.classList.remove('hidden');
+
+        qrBtn.className = "flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-[#11629A] text-white shadow";
+        formBtn.className = "flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all text-[#2A2E33] hover:text-[#11629A]";
+        updateSavedLeadsCount();
+        generateQR();
+      } else {
+        qrView.classList.add('hidden');
+        successView.classList.add('hidden');
+        formView.classList.remove('hidden');
+
+        formBtn.className = "flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-[#11629A] text-white shadow";
+        qrBtn.className = "flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all text-[#2A2E33] hover:text-[#11629A]";
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Initialize default QR URL, 2027 Calendar grid, and Saved Leads count on load
+    window.addEventListener('DOMContentLoaded', () => {
+      const urlInput = document.getElementById('qr-url-input');
+      urlInput.value = window.location.href || 'https://wa.me/919910182157?text=Hi%20INSUREEVER,%20I%20would%20like%20to%20claim%20the%20New%20Year%202027%20Calendar%20offer!';
+      generateQR();
+      render2027Calendar();
+      updateSavedLeadsCount();
+    });
+
+    // Generate accurate 12-month 2027 calendar grid
+    function render2027Calendar() {
+      const grid = document.getElementById('calendar-2027-grid');
+      if (!grid) return;
+      const monthNames = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+      const dayLabels = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+      let html = '';
+
+      for (let m = 0; m < 12; m++) {
+        const firstDay = new Date(2027, m, 1).getDay();
+        const daysInMonth = new Date(2027, m + 1, 0).getDate();
+
+        html += `<div class="bg-white rounded-xl border border-slate-200 p-2 shadow-xs">`;
+        html += `<p class="text-[11px] font-extrabold text-[#11629A] text-center border-b border-slate-100 pb-1 mb-1 uppercase tracking-wide">${monthNames[m]}</p>`;
+        html += `<div class="grid grid-cols-7 gap-0.5 text-[9px] text-center">`;
+        for (let d = 0; d < 7; d++) {
+          const sunClass = d === 0 ? 'text-rose-500 font-bold' : 'text-slate-400 font-semibold';
+          html += `<span class="${sunClass}">${dayLabels[d]}</span>`;
+        }
+        for (let blank = 0; blank < firstDay; blank++) {
+          html += `<span></span>`;
+        }
+        for (let day = 1; day <= daysInMonth; day++) {
+          const weekday = (firstDay + day - 1) % 7;
+          const dayClass = weekday === 0 ? 'text-rose-600 font-semibold' : 'text-[#2A2E33]';
+          html += `<span class="${dayClass}">${day}</span>`;
+        }
+        html += `</div></div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    // Dedicated print helper for QR Poster
+    function printPoster() {
+      document.body.classList.remove('print-calendar');
+      document.body.classList.add('print-poster');
+      window.print();
+    }
+
+    // Dedicated print helper for 2027 Calendar
+    function printCalendar() {
+      document.body.classList.remove('print-poster');
+      document.body.classList.add('print-calendar');
+      window.print();
+    }
+
+    // Generate / Update QR Code
+    function generateQR() {
+      const container = document.getElementById('qrcode');
+      const targetUrl = document.getElementById('qr-url-input').value.trim();
+      if (!targetUrl) {
+        showToast('Please enter a valid URL for the QR code.', true);
+        return;
+      }
+      container.innerHTML = '';
+      try {
+        qrInstance = new QRCode(container, {
+          text: targetUrl,
+          width: 210,
+          height: 210,
+          colorDark: '#0b1e3b',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      } catch (err) {
+        showToast('Could not generate QR code.', true);
+      }
+    }
+
+    // Select vehicle card
+    function selectVehicle(btn, type) {
+      document.querySelectorAll('.vehicle-card').forEach(card => card.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('vehicle-type').value = type;
+    }
+
+    // Show/Hide Free Policy Review optional input
+    function toggleReviewField(show) {
+      const wrap = document.getElementById('review-details-wrap');
+      if (show) {
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+        document.getElementById('review-details').value = '';
+      }
+    }
+
+    // Check if all 3 references are filled
+    function checkReferences() {
+      const r1 = document.getElementById('ref1-name').value.trim() && document.getElementById('ref1-mobile').value.trim().length >= 10;
+      const r2 = document.getElementById('ref2-name').value.trim() && document.getElementById('ref2-mobile').value.trim().length >= 10;
+      const r3 = document.getElementById('ref3-name').value.trim() && document.getElementById('ref3-mobile').value.trim().length >= 10;
+
+      const badge = document.getElementById('ref-badge');
+      if (r1 && r2 && r3) {
+        badge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500 text-white border border-emerald-600 self-start sm:self-auto transition-all shadow-sm";
+        badge.innerHTML = '<i class="fa-solid fa-unlock"></i> Unlocked! Upto ₹1,000/- Discount';
+        return true;
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-amber-200 text-amber-900 border border-amber-300 self-start sm:self-auto transition-all";
+        badge.innerHTML = '<i class="fa-solid fa-lock"></i> Add 3 references to unlock Upto ₹1,000/- Discount!';
+        return false;
+      }
+    }
+
+    // Handle Form Submission
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('cust-name').value.trim();
+      const mobile = document.getElementById('cust-mobile').value.trim();
+      const address = document.getElementById('cust-address').value.trim();
+      const vehicleType = document.getElementById('vehicle-type').value;
+      const vehicleDetails = document.getElementById('vehicle-details').value.trim() || 'Not specified';
+      const renewalMonth = document.getElementById('renewal-month').value || '';
+      const renewalDateInput = document.getElementById('renewalDate').value || '';
+      const ref1Name = document.getElementById('ref1-name').value.trim();
+      const ref1Mob = document.getElementById('ref1-mobile').value.trim();
+      const ref2Name = document.getElementById('ref2-name').value.trim();
+      const ref2Mob = document.getElementById('ref2-mobile').value.trim();
+      const ref3Name = document.getElementById('ref3-name').value.trim();
+      const ref3Mob = document.getElementById('ref3-mobile').value.trim();
+
+      // Gather Additional Interests & For Whom
+      const selectedInterests = Array.from(document.querySelectorAll('input[name="interests"]:checked')).map(el => el.value);
+      const selectedFor = Array.from(document.querySelectorAll('input[name="interestFor"]:checked')).map(el => el.value);
+
+      // Gather Free Policy Review Request
+      const reviewChoice = document.querySelector('input[name="policyReview"]:checked')?.value || 'No';
+      const reviewDetails = document.getElementById('review-details').value.trim();
+
+      const allThreeRefs = checkReferences();
+
+      // Update Thank You Screen UI
+      document.getElementById('success-name').textContent = name;
+
+      const voucherCard = document.getElementById('voucher-card');
+      const voucherBadge = document.getElementById('voucher-badge');
+      const voucherIcon = document.getElementById('voucher-icon');
+      const voucherTitle = document.getElementById('voucher-title');
+      const voucherDesc = document.getElementById('voucher-desc');
+
+      if (allThreeRefs) {
+        voucherCard.className = "rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-4 shadow-sm flex flex-col justify-between";
+        voucherBadge.className = "text-[11px] font-bold uppercase tracking-wider bg-emerald-600 text-white px-2.5 py-0.5 rounded-full";
+        voucherBadge.textContent = "Unlocked!";
+        voucherIcon.className = "fa-solid fa-ticket text-emerald-600 text-lg";
+        voucherTitle.className = "text-lg font-extrabold text-emerald-900";
+        voucherTitle.textContent = "Upto ₹1,000/- Discount";
+        voucherDesc.className = "text-xs text-emerald-800 mt-1";
+        voucherDesc.textContent = "Congratulations! You added 3 references. Show this message to claim upto ₹1,000/- off on your new Insurance Policy.";
+      } else {
+        voucherCard.className = "rounded-2xl border-2 border-slate-200 bg-slate-50 p-4 shadow-sm flex flex-col justify-between";
+        voucherBadge.className = "text-[11px] font-bold uppercase tracking-wider bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full";
+        voucherBadge.textContent = "Pending";
+        voucherIcon.className = "fa-solid fa-lock text-slate-400 text-lg";
+        voucherTitle.className = "text-lg font-extrabold text-slate-800";
+        voucherTitle.textContent = "Upto ₹1,000/- Discount";
+        voucherDesc.className = "text-xs text-slate-600 mt-1";
+        voucherDesc.textContent = "Add 3 references in the form to unlock upto ₹1,000/- off on your new Insurance Policy.";
+      }
+
+      // Render Summary of Interests, Renewal Month & Free Review on Thank You Screen
+      const extrasBox = document.getElementById('success-extras');
+      const sumRenewal = document.getElementById('summary-renewal');
+      const sumInterests = document.getElementById('summary-interests');
+      const sumReview = document.getElementById('summary-review');
+      let hasExtras = false;
+
+      if (renewalDateInput || renewalMonth) {
+        hasExtras = true;
+        sumRenewal.classList.remove('hidden');
+        const datePart = renewalDateInput ? `<strong>Exact Renewal Date:</strong> ${renewalDateInput}` : '';
+        const monthPart = renewalMonth ? `<strong>Renewal Month:</strong> ${renewalMonth}` : '';
+        sumRenewal.innerHTML = `<i class="fa-solid fa-calendar-day text-[#11629A] mr-1.5"></i>${[datePart, monthPart].filter(Boolean).join(' • ')}`;
+      } else {
+        sumRenewal.classList.add('hidden');
+      }
+
+      if (selectedInterests.length > 0) {
+        hasExtras = true;
+        sumInterests.classList.remove('hidden');
+        const forText = selectedFor.length > 0 ? ` <span class="text-slate-500">(For: ${selectedFor.join(', ')})</span>` : '';
+        sumInterests.innerHTML = `<i class="fa-solid fa-star text-amber-500 mr-1.5"></i><strong>Interests:</strong> ${selectedInterests.join(', ')}${forText}`;
+      } else {
+        sumInterests.classList.add('hidden');
+      }
+
+      if (reviewChoice === 'Yes') {
+        hasExtras = true;
+        sumReview.classList.remove('hidden');
+        const rDet = reviewDetails ? ` — ${reviewDetails}` : '';
+        sumReview.innerHTML = `<i class="fa-solid fa-magnifying-glass-chart text-brand-royal mr-1.5"></i><strong>Free Policy Review:</strong> Requested${rDet}`;
+      } else {
+        sumReview.classList.add('hidden');
+      }
+
+      if (hasExtras) {
+        extrasBox.classList.remove('hidden');
+      } else {
+        extrasBox.classList.add('hidden');
+      }
+
+      // Build formatted WhatsApp Message
+      let msg = `*Hello INSUREEVER Team!* 🙏\n`;
+      msg += `I have submitted my details to claim the *New Year 2027 Calendar* offer.\n\n`;
+      msg += `*👤 Customer Details:*\n`;
+      msg += `• Name: ${name}\n`;
+      msg += `• Mobile: ${mobile}\n`;
+      msg += `• Address: ${address}\n\n`;
+      msg += `*🚘 Vehicle Details:*\n`;
+      msg += `• Type: ${vehicleType}\n`;
+      msg += `• Details: ${vehicleDetails}\n`;
+      if (renewalDateInput) {
+        msg += `• Exact Renewal Date: ${renewalDateInput}\n`;
+      }
+      if (renewalMonth) {
+        msg += `• Next Renewal Month: ${renewalMonth}\n`;
+      }
+
+      msg += `\n*🔍 Free Existing Policy Review:*\n`;
+      if (reviewChoice === 'Yes') {
+        msg += `• Requested: YES${reviewDetails ? ' (' + reviewDetails + ')' : ''}\n`;
+      } else {
+        msg += `• Requested: No\n`;
+      }
+
+      const refs = [];
+      if (ref1Name || ref1Mob) refs.push(`1. ${ref1Name || 'N/A'} - ${ref1Mob || 'N/A'}`);
+      if (ref2Name || ref2Mob) refs.push(`2. ${ref2Name || 'N/A'} - ${ref2Mob || 'N/A'}`);
+      if (ref3Name || ref3Mob) refs.push(`3. ${ref3Name || 'N/A'} - ${ref3Mob || 'N/A'}`);
+
+      if (refs.length > 0) {
+        msg += `\n*🎁 References (${refs.length}/3):*\n` + refs.join('\n');
+      }
+      if (allThreeRefs) {
+        msg += `\n\n*Discount Status:* ✅ Unlocked Upto ₹1,000/- Discount! (Code: INSURE2027)`;
+      }
+
+      lastFormattedMessage = msg;
+
+      // Resolve reminder date (Exact date -> 1st of selected Renewal Month in 2027 -> 1 year from today)
+      const resolvedReminderDateISO = resolveReminderDateISO(renewalDateInput, renewalMonth);
+      lastReminderData = {
+        dateISO: resolvedReminderDateISO,
+        title: `INSUREEVER Policy Renewal: ${vehicleType} - ${vehicleDetails}`,
+        description: `Customer: ${name}\nVehicle: ${vehicleType} (${vehicleDetails})\n\nCall/WhatsApp: 9910182157 | Email: insureever@gmail.com | Contact INSUREEVER for best renewal quote & discount.`
+      };
+      const reminderLabel = document.getElementById('reminder-date-label');
+      if (reminderLabel) {
+        reminderLabel.innerHTML = `Reminder date: <strong>${resolvedReminderDateISO}</strong> — alerts <strong>7 days &amp; 1 day before</strong> with INSUREEVER contact details (9910182157).`;
+      }
+
+      // Save Lead to LocalStorage (and optional Google Sheet Webhook)
+      const leadRecord = {
+        timestamp: new Date().toLocaleString('en-IN'),
+        name,
+        mobile,
+        address,
+        vehicleType,
+        vehicleDetails,
+        renewalMonth: renewalMonth || 'Not specified',
+        renewalDate: renewalDateInput || 'Not specified',
+        renewalDateISO: resolvedReminderDateISO,
+        interests: selectedInterests.join(', ') || 'None',
+        interestFor: selectedFor.join(', ') || 'Not specified',
+        policyReview: reviewChoice === 'Yes' ? `Yes${reviewDetails ? ' - ' + reviewDetails : ''}` : 'No',
+        references: refs.join(' | ') || 'None',
+        discountUnlocked: allThreeRefs ? 'Yes (INSURE2027)' : 'No'
+      };
+      saveLeadLocally(leadRecord);
+      sendLeadToGoogleSheet(leadRecord);
+
+      // Switch to success view
+      document.getElementById('view-form').classList.add('hidden');
+      document.getElementById('view-success').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Save lead in localStorage
+    function saveLeadLocally(lead) {
+      try {
+        const existing = JSON.parse(localStorage.getItem(LEADS_STORAGE_KEY) || '[]');
+        existing.push(lead);
+        localStorage.setItem(LEADS_STORAGE_KEY, JSON.stringify(existing));
+        updateSavedLeadsCount();
+      } catch (err) {
+        showToast('Could not save lead locally.', true);
+      }
+    }
+
+    // Update Saved Leads counter badge in QR tab
+    function updateSavedLeadsCount() {
+      const countEl = document.getElementById('saved-leads-count');
+      if (!countEl) return;
+      try {
+        const existing = JSON.parse(localStorage.getItem(LEADS_STORAGE_KEY) || '[]');
+        countEl.textContent = existing.length;
+      } catch (err) {
+        countEl.textContent = '0';
+      }
+    }
+
+    // Optional Google Sheet Webhook POST
+    function sendLeadToGoogleSheet(lead) {
+      if (!GOOGLE_SHEET_WEBHOOK_URL) return;
+      fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(lead)
+      }).catch(() => {});
+    }
+
+    // Download locally saved leads as CSV
+    function downloadLeadsCSV() {
+      try {
+        const leads = JSON.parse(localStorage.getItem(LEADS_STORAGE_KEY) || '[]');
+        if (leads.length === 0) {
+          showToast('No saved leads yet. Submit a form first!', true);
+          return;
+        }
+        const headers = [
+          'Timestamp', 'Name', 'Mobile', 'Address', 'Vehicle Type', 'Vehicle Details',
+          'Next Renewal Month', 'Interests', 'For Whom', 'Free Policy Review',
+          'References', 'Discount Unlocked'
+        ];
+        const escapeCSV = (val) => '"' + String(val || '').replace(/"/g, '""') + '"';
+        const rows = leads.map(l => [
+          l.timestamp, l.name, l.mobile, l.address, l.vehicleType, l.vehicleDetails,
+          l.renewalMonth, l.interests, l.interestFor, l.policyReview,
+          l.references, l.discountUnlocked
+        ].map(escapeCSV).join(','));
+
+        const csvContent = [headers.map(escapeCSV).join(','), ...rows].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'INSUREEVER_Leads_2027.csv';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('Leads CSV downloaded successfully!');
+      } catch (err) {
+        showToast('Failed to export CSV.', true);
+      }
+    }
+
+    // Share Offer with 3 Friends on WhatsApp (dynamically built URL)
+    function shareOfferWithFriends() {
+      const shareLink = window.location.href || '';
+      let shareMsg = 'Hello! I just claimed a *FREE New Year 2027 Calendar* from *INSUREEVER* (Motor, Health, Life Insurance, Mutual Funds & SIP). 🎁\n\n';
+      shareMsg += 'Fill this quick form to get your FREE 2027 Calendar, Free Policy Review & upto *₹1,000/- discount* on a new Insurance Policy:\n';
+      if (shareLink) {
+        shareMsg += shareLink + '\n\n';
+      }
+      shareMsg += 'Contact INSUREEVER: 9910182157 | insureever@gmail.com';
+      const waShareUrl = 'https://wa.me/' + '?text=' + encodeURIComponent(shareMsg);
+      window.open(waShareUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    // Dynamically construct and open WhatsApp URL on click
+    function openWhatsApp() {
+      const url = 'https://wa.me/' + '919910182157' + '?text=' + encodeURIComponent(lastFormattedMessage);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    // Copy formatted details using execCommand (iframe-safe)
+    function copySubmissionText() {
+      const textarea = document.createElement('textarea');
+      textarea.value = lastFormattedMessage;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Details copied! You can paste them anywhere.');
+      } catch (err) {
+        showToast('Failed to copy details.', true);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Resolve reminder date: exact input -> 1st of selected Renewal Month in 2027 -> 1 year from today
+    function resolveReminderDateISO(exactDate, monthName) {
+      if (exactDate && /^\d{4}-\d{2}-\d{2}$/.test(exactDate)) {
+        return exactDate;
+      }
+      const months = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+      const mIdx = months.indexOf(monthName);
+      if (mIdx !== -1) {
+        const mm = String(mIdx + 1).padStart(2, '0');
+        return `2027-${mm}-01`;
+      }
+      const fallback = new Date();
+      fallback.setFullYear(fallback.getFullYear() + 1);
+      const yyyy = fallback.getFullYear();
+      const mm = String(fallback.getMonth() + 1).padStart(2, '0');
+      const dd = String(fallback.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    // Format YYYY-MM-DD as YYYYMMDD for .ics and Google Calendar
+    function toICSDate(isoDate, addDays = 0) {
+      const parts = isoDate.split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2] + addDays);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}${mm}${dd}`;
+    }
+
+    // Download .ics calendar file with 7-day & 1-day VALARM auto-reminders
+    function downloadICSReminder() {
+      if (!lastReminderData) {
+        showToast('Please submit the form first to generate your reminder.', true);
+        return;
+      }
+      const startDate = toICSDate(lastReminderData.dateISO, 0);
+      const endDate = toICSDate(lastReminderData.dateISO, 1);
+      const esc = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+      const uid = 'insureever-' + Date.now() + '@insureever.com';
+      const nowStamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+      const icsLines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//INSUREEVER//Policy Renewal Reminder//EN',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        'BEGIN:VEVENT',
+        `UID:${uid}`,
+        `DTSTAMP:${nowStamp}`,
+        `DTSTART;VALUE=DATE:${startDate}`,
+        `DTEND;VALUE=DATE:${endDate}`,
+        `SUMMARY:${esc(lastReminderData.title)}`,
+        `DESCRIPTION:${esc(lastReminderData.description)}`,
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:Policy renewal in 7 days - Contact INSUREEVER (9910182157)',
+        'TRIGGER:-P7D',
+        'END:VALARM',
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:Policy renewal tomorrow - Contact INSUREEVER (9910182157)',
+        'TRIGGER:-P1D',
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ];
+
+      const blob = new Blob([icsLines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `INSUREEVER_Renewal_${startDate}.ics`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Calendar reminder (.ics) downloaded! Open it to save.');
+    }
+
+    // Open pre-filled Google Calendar event in a new tab
+    function openGoogleCalendarReminder() {
+      if (!lastReminderData) {
+        showToast('Please submit the form first to generate your reminder.', true);
+        return;
+      }
+      const startDate = toICSDate(lastReminderData.dateISO, 0);
+      const endDate = toICSDate(lastReminderData.dateISO, 1);
+      const gcalUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+        + '&text=' + encodeURIComponent(lastReminderData.title)
+        + '&dates=' + encodeURIComponent(`${startDate}/${endDate}`)
+        + '&details=' + encodeURIComponent(lastReminderData.description);
+      window.open(gcalUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    // Copy Google Apps Script code with visual "Copied!" feedback
+    function copyAppsScriptCode() {
+      const textarea = document.getElementById('apps-script-code');
+      const btn = document.getElementById('copy-script-btn');
+      if (!textarea) return;
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        if (btn) {
+          const originalHTML = btn.innerHTML;
+          btn.classList.remove('bg-[#11629A]', 'hover:bg-brand-navy');
+          btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+          btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>Copied!</span>';
+          setTimeout(() => {
+            btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+            btn.classList.add('bg-[#11629A]', 'hover:bg-brand-navy');
+            btn.innerHTML = originalHTML;
+          }, 2200);
+        }
+        showToast('Google Apps Script code copied!');
+      } catch (err) {
+        showToast('Could not copy Apps Script code.', true);
+      }
+    }
+
+    // Reset form
+    function resetToForm() {
+      document.getElementById('customer-form').reset();
+      toggleReviewField(false);
+      checkReferences();
+      document.getElementById('view-success').classList.add('hidden');
+      document.getElementById('view-form').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Custom Toast notification
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-msg');
+      text.textContent = msg;
+      icon.className = isError ? 'fa-solid fa-circle-exclamation text-red-400' : 'fa-solid fa-circle-check text-emerald-400';
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+  </script>
+</body>
+</html>
