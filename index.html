@@ -735,6 +735,7 @@
     let activePartner = { name: "", mobile: "" };
     let lastLeadCustomerName = "";
     let lastLeadSummaryForPartner = "";
+    let isAdminMode = false;
 
     // Paste your deployed Google Apps Script Web App URL here
     const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzxLmGaB-KrtUlFI6AXRM3rqdqLpIOHTmzQDxrkp_at48QUsl_taRDU1d-8Qso4wis/exec";
@@ -797,6 +798,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
       const isAdmin = params.get('admin') === '1';
+      isAdminMode = isAdmin;
       const refName = (params.get('ref') || '').trim();
       const refMob = (params.get('refmob') || '').replace(/\D/g, '').slice(-10);
 
@@ -1199,7 +1201,10 @@
       const hasPartner = Boolean(activePartner.name || activePartner.mobile);
 
       if (hasPartner) {
-        msg += `\n\n*🤝 Referral Partner:* ${activePartner.name || 'Partner'} (${activePartner.mobile || 'N/A'})\n• Lead Incentive: ₹5/- Earned\n• Mature Commission: ₹50/- (Warning: Claimable ONLY if lead matures in 7 days)`;
+        msg += `\n\n*Ref:* ${activePartner.name || 'Partner'}${activePartner.mobile ? ' (' + activePartner.mobile + ')' : ''}`;
+      }
+
+      if (hasPartner && isAdminMode) {
         partnerBox.classList.remove('hidden');
         partnerInfoText.textContent = `${activePartner.name || 'Partner'}${activePartner.mobile ? ' (' + activePartner.mobile + ')' : ''}`;
         partnerBadge.textContent = `${activePartner.name || 'Partner'} • ${activePartner.mobile || 'N/A'}`;
@@ -1231,7 +1236,7 @@
         interestFor: selectedFor.join(', ') || 'Not specified',
         policyReview: reviewChoice === 'Yes' ? `Yes${reviewDetails ? ' - ' + reviewDetails : ''}` : 'No',
         references: refs.join(' | ') || 'None',
-        referredBy: hasPartner ? `${activePartner.name || 'Partner'} (${activePartner.mobile || 'N/A'})` : 'Direct',
+        referredBy: hasPartner ? `${activePartner.name || 'Partner'} (${activePartner.mobile || 'N/A'})` : 'Master QR (Direct)',
         discountUnlocked: allThreeRefs ? 'Yes (INSURE2027 - 364 Days)' : 'No'
       };
       saveLeadLocally(leadRecord);
