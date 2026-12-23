@@ -553,11 +553,12 @@
                 <th class="py-2 px-2.5 text-center">Leads</th>
                 <th class="py-2 px-2.5 text-right">₹5 Incentive</th>
                 <th class="py-2 px-2.5 text-right">Max ₹50*</th>
+                <th class="py-2 px-2.5 text-center">Notify</th>
               </tr>
             </thead>
             <tbody id="partner-report-tbody" class="divide-y divide-slate-100">
               <tr>
-                <td colspan="4" class="py-3 px-2.5 text-center text-slate-400">No partner leads recorded yet.</td>
+                <td colspan="5" class="py-3 px-2.5 text-center text-slate-400">No partner leads recorded yet.</td>
               </tr>
             </tbody>
           </table>
@@ -880,9 +881,10 @@
         const leads = JSON.parse(localStorage.getItem(LEADS_STORAGE_KEY) || '[]');
         const map = new Map();
         leads.forEach(l => {
-          const refLabel = (l.referredBy && l.referredBy !== 'Direct') ? l.referredBy : '';
+          const refLabel = (l.referredBy && l.referredBy !== 'Direct' && l.referredBy !== 'Master QR (Direct)') ? l.referredBy : '';
           if (!refLabel) return;
-          const current = map.get(refLabel) || { partner: refLabel, leads: 0, incentive: 0, maxCommission: 0 };
+          const mobMatch = refLabel.match(/(\d{10})/);
+          const current = map.get(refLabel) || { partner: refLabel, mobile: mobMatch ? mobMatch[1] : '', leads: 0, incentive: 0, maxCommission: 0 };
           current.leads += 1;
           current.incentive += 5;
           current.maxCommission += 50;
@@ -894,22 +896,47 @@
       }
     }
 
+    function sendPartnerReportWA(partnerLabel, mobile, leadsCount, incentiveAmt) {
+      const cleanMob = String(mobile || '').replace(/\D/g, '').slice(-10);
+      if (!cleanMob) {
+        showToast('Partner WhatsApp number not found in this record.', true);
+        return;
+      }
+      const msg =
+        `Hello *${partnerLabel}*! 🙏\n\n` +
+        `🎉 *Total Leads:* ${leadsCount}\n` +
+        `💰 *Rs. ${incentiveAmt}/- as incentive successfully earned* (₹5/- per complete lead).\n\n` +
+        `🏆 *Earn Rs. 50/- per policy as Commission* when your lead matures!\n` +
+        `⚠️ *Warning:* Commission can be claimed *only if the lead matures in 7 days*.\n\n` +
+        `— Team *INSUREEVER* (9910182157)`;
+      window.open(`https://wa.me/91${cleanMob}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
     function renderPartnerReport() {
       const tbody = document.getElementById('partner-report-tbody');
       if (!tbody) return;
       const rows = getPartnerReportRows();
       if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="py-3 px-2.5 text-center text-slate-400">No partner leads recorded yet.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="py-3 px-2.5 text-center text-slate-400">No partner leads recorded yet.</td></tr>';
         return;
       }
-      tbody.innerHTML = rows.map(r => `
+      tbody.innerHTML = rows.map(r => {
+        const safeLabel = String(r.partner || '').replace(/'/g, "\\'");
+        const safeMob = String(r.mobile || '').replace(/\D/g, '');
+        return `
         <tr>
           <td class="py-2 px-2.5 font-semibold text-brand-navy">${r.partner}</td>
           <td class="py-2 px-2.5 text-center font-bold text-[#11629A]">${r.leads}</td>
           <td class="py-2 px-2.5 text-right font-semibold text-emerald-700">₹${r.incentive}</td>
           <td class="py-2 px-2.5 text-right font-semibold text-amber-700">₹${r.maxCommission}</td>
-        </tr>
-      `).join('');
+          <td class="py-2 px-2.5 text-center">
+            <button type="button" onclick="sendPartnerReportWA('${safeLabel}','${safeMob}',${r.leads},${r.incentive})"
+              class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg transition">
+              <i class="fa-brands fa-whatsapp"></i> Alert
+            </button>
+          </td>
+        </tr>`;
+      }).join('');
     }
 
     function downloadPartnerReportCSV() {
