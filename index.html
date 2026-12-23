@@ -590,6 +590,7 @@
           </div>
 
           <div class="flex flex-col items-center justify-center">
+            <div id="poster-partner-badge" class="hidden mb-2 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold"></div>
             <div class="p-4 bg-white rounded-2xl border-2 border-slate-200 shadow-inner inline-block">
               <div id="qrcode"></div>
             </div>
@@ -946,6 +947,13 @@
       activePartner = { name: pName, mobile: pMob };
       savePartnerLocally(pName, pMob);
       generateQR();
+      const badgeEl = document.getElementById('poster-partner-badge');
+      if (badgeEl) {
+        badgeEl.textContent = `Partner: ${pName}${pMob ? ' (' + pMob + ')' : ''}`;
+        badgeEl.classList.remove('hidden');
+      }
+      const posterEl = document.getElementById('printable-poster');
+      if (posterEl) posterEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       showToast(`Partner QR generated for ${pName}!`);
     }
 
