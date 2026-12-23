@@ -910,12 +910,12 @@
         return;
       }
       const msg =
-        `Hello *${partnerLabel}*! 🙏\n\n` +
-        `🎉 *Total Leads:* ${leadsCount}\n` +
-        `💰 *Rs. ${incentiveAmt}/- as incentive successfully earned* (₹5/- per complete lead).\n\n` +
-        `🏆 *Earn Rs. 50/- per policy as Commission* when your lead matures!\n` +
-        `⚠️ *Warning:* Commission can be claimed *only if the lead matures in 7 days*.\n\n` +
-        `— Team *INSUREEVER* (9910182157)`;
+        `Hello *${partnerLabel}*!\n\n` +
+        `*Total Leads:* ${leadsCount}\n` +
+        `*Rs. ${incentiveAmt}/- as incentive successfully earned* (Rs. 5/- per complete lead).\n\n` +
+        `*Earn Rs. 50/- per policy as Commission* when your lead matures!\n` +
+        `*Warning:* Commission can be claimed *only if the lead matures in 7 days*.\n\n` +
+        `- Team *INSUREEVER* (9910182157)`;
       window.open(`https://wa.me/91${cleanMob}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     }
 
@@ -1359,11 +1359,11 @@
         return;
       }
       const partnerMsg =
-        `Hello *${activePartner.name || 'Partner'}*! 🙏\n\n` +
-        `🎉 *Rs. 5/- as incentive successfully earned* for the complete lead submitted by *${lastLeadCustomerName || 'Customer'}* via your INSUREEVER QR Code.\n\n` +
-        `💰 *Earn more Rs. 50/- as Commission* when this lead matures into a policy!\n` +
-        `⚠️ *Warning:* Commission can be claimed *only if the lead matures in 7 days*.\n\n` +
-        `— Team *INSUREEVER* (9910182157)`;
+        `Hello *${activePartner.name || 'Partner'}*!\n\n` +
+        `*Rs. 5/- as incentive successfully earned* for the complete lead submitted by *${lastLeadCustomerName || 'Customer'}* via your INSUREEVER QR Code.\n\n` +
+        `*Earn more Rs. 50/- as Commission* when this lead matures into a policy!\n` +
+        `*Warning:* Commission can be claimed *only if the lead matures in 7 days*.\n\n` +
+        `- Team *INSUREEVER* (9910182157)`;
       window.open(`https://wa.me/91${activePartner.mobile}?text=${encodeURIComponent(partnerMsg)}`, '_blank', 'noopener,noreferrer');
     }
 
