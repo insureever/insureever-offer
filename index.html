@@ -853,10 +853,17 @@
         listEl.innerHTML = list.map(p => {
           const safeName = String(p.name || 'Partner').replace(/'/g, "\\'");
           const safeMob = String(p.mobile || '').replace(/\D/g, '');
-          return `<button type="button" onclick="loadSavedPartnerQR('${safeName}','${safeMob}')"
-            class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-[11px] font-bold transition">
-            ${p.name}${safeMob ? ' (' + safeMob + ')' : ''}
-          </button>`;
+          return `<div class="inline-flex items-center gap-1 rounded-lg bg-amber-100 border border-amber-300 p-0.5">
+            <button type="button" onclick="loadSavedPartnerQR('${safeName}','${safeMob}')"
+              class="px-2 py-1 rounded-md hover:bg-amber-200 text-amber-950 text-[11px] font-bold transition">
+              ${p.name}${safeMob ? ' (' + safeMob + ')' : ''}
+            </button>
+            ${safeMob ? `<button type="button" onclick="sendPartnerReportWA('${safeName}','${safeMob}',1,5)"
+              title="Send ₹5 + ₹50 WhatsApp Alert"
+              class="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition flex items-center gap-1">
+              <i class="fa-brands fa-whatsapp"></i> Alert
+            </button>` : ''}
+          </div>`;
         }).join('');
       } catch (err) {
         wrap.classList.add('hidden');
