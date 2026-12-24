@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INSUREEVER - Quick Quote & Free Callback</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              navy: '#1B2430',
+              royal: '#11629A',
+              blue: '#1675B6',
+              accent: '#D89A36',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
+    .v-card.active {
+      border-color: #11629A;
+      background-color: #eff6ff;
+      color: #1B2430;
+      box-shadow: 0 4px 10px rgba(17, 98, 154, 0.15);
+    }
+    .chip-cb input:checked + span {
+      background-color: #11629A;
+      color: #ffffff;
+      border-color: #11629A;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #quick-poster, #quick-poster * { visibility: visible; }
+      #quick-poster {
+        position: absolute;
+        left: 0; top: 0; width: 100%;
+        box-shadow: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm no-print">
+    <div class="max-w-xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <svg viewBox="0 0 360 220" class="h-10 w-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="INSUREEVER Logo">
+          <polyline points="105,78 180,14 255,78" fill="none" stroke="#D89A36" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter" />
+          <polyline points="128,78 180,35 232,78" fill="none" stroke="#555A5E" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter" />
+          <text x="180" y="122" text-anchor="middle" fill="#2A2E33" font-family="Georgia, 'Times New Roman', serif" font-size="38" letter-spacing="5.3">INSUREEVER</text>
+          <polyline points="128,142 180,185 232,142" fill="none" stroke="#555A5E" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter" />
+          <polyline points="105,142 180,206 255,142" fill="none" stroke="#11629A" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter" />
+        </svg>
+        <div class="leading-tight">
+          <p class="text-xs font-extrabold text-brand-navy">Quick Lead Form</p>
+          <p class="text-[10px] text-slate-500">Takes only 10 seconds</p>
+        </div>
+      </div>
+
+      <!-- Admin Switcher (Only visible with ?admin=1) -->
+      <div id="admin-switch" class="hidden flex bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
+        <button id="btn-tab-form" onclick="switchView('form')" class="px-3 py-1.5 rounded-lg bg-brand-royal text-white shadow">Form</button>
+        <button id="btn-tab-qr" onclick="switchView('qr')" class="px-3 py-1.5 rounded-lg text-slate-700 hover:text-brand-royal">QR Poster</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-xl w-full mx-auto px-4 py-5">
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl">
+      <span id="toast-text">Saved!</span>
+    </div>
+
+    <!-- VIEW 1: ULTRA-SHORT QUICK FORM -->
+    <section id="view-form" class="space-y-4">
+      <div class="bg-gradient-to-br from-brand-navy via-brand-royal to-brand-blue text-white rounded-2xl p-5 shadow-md">
+        <span class="inline-flex items-center gap-1.5 bg-white/15 text-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-full mb-2">
+          <i class="fa-solid fa-bolt"></i> 10-Second Instant Quote
+        </span>
+        <h1 class="text-xl sm:text-2xl font-extrabold leading-snug">
+          Get Best <span class="text-amber-300">Insurance &amp; SIP</span> Quote
+        </h1>
+        <p class="text-xs text-slate-200 mt-1">No long forms! Just 4 quick details &amp; we will call/WhatsApp you back.</p>
+      </div>
+
+      <form id="quick-form" onsubmit="handleQuickSubmit(event)" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <!-- 1. Name & Mobile -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="q-name" class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+            <input type="text" id="q-name" required placeholder="Your Name"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-royal outline-none" />
+          </div>
+          <div>
+            <label for="q-mobile" class="block text-xs font-bold text-slate-700 mb-1">WhatsApp / Mobile No. *</label>
+            <input type="tel" id="q-mobile" required maxlength="10" pattern="[0-9]{10}" placeholder="10-digit number"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-royal outline-none" />
+          </div>
+        </div>
+
+        <!-- 2. Vehicle Type -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Vehicle Type *</label>
+          <input type="hidden" id="q-vehicle-type" value="4-Wheeler (Car)" />
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="btn-v-2w" onclick="selectVehicle(this, '2-Wheeler')"
+              class="v-card border-2 border-slate-200 rounded-xl p-2.5 text-center text-xs font-bold transition">
+              <i class="fa-solid fa-motorcycle text-base block mb-0.5 text-brand-royal"></i>2-Wheeler
+            </button>
+            <button type="button" id="btn-v-4w" onclick="selectVehicle(this, '4-Wheeler (Car)')"
+              class="v-card active border-2 border-slate-200 rounded-xl p-2.5 text-center text-xs font-bold transition">
+              <i class="fa-solid fa-car-side text-base block mb-0.5 text-brand-royal"></i>4-Wheeler
+            </button>
+            <button type="button" id="btn-v-comm" onclick="selectVehicle(this, 'Commercial')"
+              class="v-card border-2 border-slate-200 rounded-xl p-2.5 text-center text-xs font-bold transition">
+              <i class="fa-solid fa-truck text-base block mb-0.5 text-brand-royal"></i>Commercial
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Reg No & Renewal Month (Optional) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="q-reg" class="block text-xs font-bold text-slate-700 mb-1">Vehicle No. <span class="text-slate-400 font-normal">(Optional)</span></label>
+            <input type="text" id="q-reg" oninput="formatReg(this)" placeholder="DL-01-AB-1234"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase focus:ring-2 focus:ring-brand-royal outline-none" />
+          </div>
+          <div>
+            <label for="q-month" class="block text-xs font-bold text-slate-700 mb-1">Renewal Month <span class="text-slate-400 font-normal">(Optional)</span></label>
+            <select id="q-month" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-brand-royal outline-none">
+              <option value="">Select Month</option>
+              <option>January</option><option>February</option><option>March</option><option>April</option>
+              <option>May</option><option>June</option><option>July</option><option>August</option>
+              <option>September</option><option>October</option><option>November</option><option>December</option>
+              <option>Not Sure</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 4. Quick 1-Tap Interests -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">What do you need help with?</label>
+          <div class="flex flex-wrap gap-2">
+            <label class="chip-cb cursor-pointer"><input type="checkbox" name="q-interest" value="Motor Insurance" class="hidden" checked /><span class="inline-block px-3 py-1.5 rounded-full border border-slate-300 text-xs font-semibold transition">Motor Insurance</span></label>
+            <label class="chip-cb cursor-pointer"><input type="checkbox" name="q-interest" value="Health Insurance" class="hidden" /><span class="inline-block px-3 py-1.5 rounded-full border border-slate-300 text-xs font-semibold transition">Health Insurance</span></label>
+            <label class="chip-cb cursor-pointer"><input type="checkbox" name="q-interest" value="Life Insurance" class="hidden" /><span class="inline-block px-3 py-1.5 rounded-full border border-slate-300 text-xs font-semibold transition">Life Insurance</span></label>
+            <label class="chip-cb cursor-pointer"><input type="checkbox" name="q-interest" value="Mutual Funds / SIP" class="hidden" /><span class="inline-block px-3 py-1.5 rounded-full border border-slate-300 text-xs font-semibold transition">Mutual Funds / SIP</span></label>
+            <label class="chip-cb cursor-pointer"><input type="checkbox" name="q-interest" value="Free Policy Review" class="hidden" /><span class="inline-block px-3 py-1.5 rounded-full border border-slate-300 text-xs font-semibold transition">Free Policy Review</span></label>
+          </div>
+        </div>
+
+        <button type="submit"
+          class="w-full bg-gradient-to-r from-brand-navy to-brand-royal hover:opacity-95 text-white font-extrabold text-sm py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-bolt text-amber-300"></i> Save &amp; Proceed to Instant Quote
+        </button>
+      </form>
+    </section>
+
+    <!-- VIEW 2: THANK YOU + DIRECT TATA AIG QUOTE LINK & WHATSAPP -->
+    <section id="view-success" class="hidden bg-white rounded-3xl border border-slate-200 p-6 shadow-md text-center space-y-4">
+      <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mx-auto">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <h2 class="text-2xl font-extrabold text-brand-navy">Thank You, <span id="s-name" class="text-brand-royal"></span>!</h2>
+      <p id="s-subtext" class="text-sm text-slate-600">Your details are saved! Click below to view your instant policy quote or send details on WhatsApp.</p>
+
+      <div class="space-y-3 pt-2">
+        <!-- Direct Tata AIG 4W / 2W Quote Button -->
+        <a id="btn-instant-quote" href="https://taig.in/TAGINS/c5440c6" target="_blank" rel="noopener noreferrer"
+          class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:opacity-95 text-brand-navy font-extrabold text-sm py-4 px-4 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-shield-halved text-lg"></i> <span id="quote-btn-label">Get Instant 4-Wheeler Quote &amp; Buy Policy</span>
+        </a>
+
+        <!-- Send Lead to Advisor WhatsApp -->
+        <button type="button" onclick="openWhatsApp()"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-3.5 rounded-xl shadow transition flex items-center justify-center gap-2">
+          <i class="fa-brands fa-whatsapp text-xl"></i> Send My Details on WhatsApp (9910182157)
+        </button>
+
+        <button type="button" onclick="resetForm()"
+          class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs py-3 rounded-xl transition">
+          Fill Another Lead
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: STANDALONE QR CODE POSTER (ADMIN ONLY) -->
+    <section id="view-qr" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm no-print space-y-3">
+        <label class="block text-xs font-bold text-brand-navy">Select QR Mode (Auto-attaches 4W / 2W Tata AIG Link)</label>
+        <div class="grid grid-cols-3 gap-2 text-xs font-bold">
+          <button type="button" onclick="setQRPreset('all')" class="py-2 px-2 rounded-xl bg-blue-50 text-brand-royal border border-blue-200 hover:bg-brand-royal hover:text-white transition">All-in-One QR</button>
+          <button type="button" onclick="setQRPreset('4w')" class="py-2 px-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-500 hover:text-white transition">4-Wheeler QR</button>
+          <button type="button" onclick="setQRPreset('2w')" class="py-2 px-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-600 hover:text-white transition">2-Wheeler QR</button>
+        </div>
+        <div class="flex gap-2">
+          <input type="text" id="qr-link" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-brand-royal" />
+          <button type="button" onclick="renderQR()" class="bg-brand-royal text-white font-bold text-xs px-4 py-2 rounded-xl">Update</button>
+        </div>
+      </div>
+
+      <div id="quick-poster" class="bg-white rounded-3xl border-4 border-brand-royal shadow-xl overflow-hidden text-center">
+        <div class="p-6 border-b-2 border-amber-300/60">
+          <svg viewBox="0 0 360 220" class="w-52 mx-auto h-auto" xmlns="http://www.w3.org/2000/svg">
+            <polyline points="105,78 180,14 255,78" fill="none" stroke="#D89A36" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter" />
+            <polyline points="128,78 180,35 232,78" fill="none" stroke="#555A5E" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter" />
+            <text x="180" y="122" text-anchor="middle" fill="#2A2E33" font-family="Georgia, 'Times New Roman', serif" font-size="38" letter-spacing="5.3">INSUREEVER</text>
+            <polyline points="128,142 180,185 232,142" fill="none" stroke="#555A5E" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter" />
+            <polyline points="105,142 180,206 255,142" fill="none" stroke="#11629A" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter" />
+          </svg>
+          <p id="poster-subtitle" class="text-[11px] font-bold text-slate-500 uppercase tracking-widest mt-1">Instant Motor Quote &amp; Policy Issuance</p>
+        </div>
+
+        <div class="p-6 space-y-4">
+          <p id="poster-headline" class="text-base font-extrabold text-brand-navy">
+            Scan for Instant <span class="text-brand-royal">4-Wheeler &amp; 2-Wheeler</span> Insurance Quote!
+          </p>
+          <div class="inline-block p-4 bg-white border-2 border-slate-200 rounded-2xl shadow-inner">
+            <div id="qrcode-box"></div>
+          </div>
+          <p class="text-xs font-semibold text-slate-500"><i class="fa-solid fa-camera mr-1"></i>Scan with Phone Camera / Google Lens</p>
+        </div>
+
+        <div class="bg-brand-navy text-white px-5 py-3 flex items-center justify-between text-xs font-bold">
+          <span><i class="fa-brands fa-whatsapp text-emerald-400 mr-1"></i>9910182157</span>
+          <span class="text-amber-300">insureever@gmail.com</span>
+        </div>
+      </div>
+
+      <button type="button" onclick="window.print()"
+        class="no-print w-full bg-brand-navy hover:bg-brand-royal text-white font-bold text-sm py-3 rounded-xl shadow transition">
+        <i class="fa-solid fa-print mr-1.5"></i> Print / Save Quick QR Poster
+      </button>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-3 text-center text-[11px] text-slate-500 no-print">
+    &copy; 2026-2027 <strong>INSUREEVER</strong> • 9910182157 | insureever@gmail.com
+  </footer>
+
+  <script>
+    // Optional: Paste your Google Apps Script Web App URL here
+    const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzxLmGaB-KrtUlFI6AXRM3rqdqLpIOHTmzQDxrkp_at48QUsl_taRDU1d-8Qso4wis/exec";
+    const TAIG_4W_URL = "https://taig.in/TAGINS/c5440c6";
+    const TAIG_2W_URL = "https://taig.in/TAGINS/7aed867";
+
+    let lastWAMsg = "";
+    let qrRef = null;
+    let activeRef = "";
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const refName = (params.get('ref') || '').trim();
+      const refMob = (params.get('refmob') || '').replace(/\D/g, '').slice(-10);
+      if (refName || refMob) activeRef = `${refName || 'Partner'}${refMob ? ' (' + refMob + ')' : ''}`;
+
+      // Pre-select 2W or 4W if scanned from dedicated QR (?v=2w or ?v=4w)
+      const vMode = (params.get('v') || '').toLowerCase();
+      if (vMode === '2w') {
+        selectVehicle(document.getElementById('btn-v-2w'), '2-Wheeler');
+      } else if (vMode === '4w') {
+        selectVehicle(document.getElementById('btn-v-4w'), '4-Wheeler (Car)');
+      }
+
+      if (params.get('admin') === '1') {
+        document.getElementById('admin-switch').classList.remove('hidden');
+      }
+      const base = (window.location.origin && !window.location.origin.startsWith('null'))
+        ? (window.location.origin + window.location.pathname)
+        : window.location.href.split('?')[0];
+      document.getElementById('qr-link').value = base;
+    });
+
+    function setQRPreset(mode) {
+      const base = (window.location.origin && !window.location.origin.startsWith('null'))
+        ? (window.location.origin + window.location.pathname)
+        : window.location.href.split('?')[0];
+      const headline = document.getElementById('poster-headline');
+      if (mode === '4w') {
+        document.getElementById('qr-link').value = `${base}?v=4w`;
+        headline.innerHTML = 'Scan for Instant <span class="text-brand-royal">4-Wheeler (Car)</span> Insurance Quote!';
+      } else if (mode === '2w') {
+        document.getElementById('qr-link').value = `${base}?v=2w`;
+        headline.innerHTML = 'Scan for Instant <span class="text-emerald-600">2-Wheeler (Bike)</span> Insurance Quote!';
+      } else {
+        document.getElementById('qr-link').value = base;
+        headline.innerHTML = 'Scan for Instant <span class="text-brand-royal">4-Wheeler &amp; 2-Wheeler</span> Insurance Quote!';
+      }
+      renderQR();
+    }
+
+    function switchView(v) {
+      document.getElementById('view-form').classList.toggle('hidden', v !== 'form');
+      document.getElementById('view-qr').classList.toggle('hidden', v !== 'qr');
+      document.getElementById('view-success').classList.add('hidden');
+
+      const fBtn = document.getElementById('btn-tab-form');
+      const qBtn = document.getElementById('btn-tab-qr');
+      if (v === 'qr') {
+        qBtn.className = 'px-3 py-1.5 rounded-lg bg-brand-royal text-white shadow';
+        fBtn.className = 'px-3 py-1.5 rounded-lg text-slate-700 hover:text-brand-royal';
+        renderQR();
+      } else {
+        fBtn.className = 'px-3 py-1.5 rounded-lg bg-brand-royal text-white shadow';
+        qBtn.className = 'px-3 py-1.5 rounded-lg text-slate-700 hover:text-brand-royal';
+      }
+    }
+
+    function selectVehicle(btn, type) {
+      document.querySelectorAll('.v-card').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('q-vehicle-type').value = type;
+    }
+
+    function formatReg(input) {
+      const clean = (input.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+      const parts = [];
+      if (clean.length > 0) parts.push(clean.slice(0, 2));
+      if (clean.length > 2) parts.push(clean.slice(2, 4));
+      if (clean.length > 4) parts.push(clean.slice(4, 6));
+      if (clean.length > 6) parts.push(clean.slice(6, 10));
+      input.value = parts.join('-');
+    }
+
+    function handleQuickSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('q-name').value.trim();
+      const mobile = document.getElementById('q-mobile').value.trim();
+      const vehicleType = document.getElementById('q-vehicle-type').value;
+      const regNo = document.getElementById('q-reg').value.trim() || 'Not specified';
+      const renewalMonth = document.getElementById('q-month').value || 'Not specified';
+      const interests = Array.from(document.querySelectorAll('input[name="q-interest"]:checked')).map(i => i.value).join(', ') || 'Motor Insurance';
+
+      const is2W = vehicleType === '2-Wheeler';
+      const targetQuoteUrl = is2W ? TAIG_2W_URL : TAIG_4W_URL;
+
+      const payload = {
+        timestamp: new Date().toLocaleString('en-IN'),
+        name,
+        mobile,
+        address: 'Quick Quote QR',
+        vehicleType,
+        vehicleDetails: regNo,
+        renewalMonth,
+        renewalDate: 'Not specified',
+        renewalDateISO: '',
+        interests,
+        interestFor: 'Not specified',
+        policyReview: interests.includes('Free Policy Review') ? 'Yes' : 'No',
+        references: 'None',
+        referredBy: activeRef || 'Quick Quote QR (Direct)',
+        discountUnlocked: 'No'
+      };
+
+      if (GOOGLE_SHEET_WEBHOOK_URL) {
+        fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      }
+
+      lastWAMsg =
+        `Hello INSUREEVER Team!\nNew Instant Quote Lead:\n` +
+        `• Name: ${name}\n• Mobile: ${mobile}\n• Vehicle: ${vehicleType} (${regNo})\n` +
+        `• Renewal Month: ${renewalMonth}\n• Need: ${interests}` +
+        (activeRef ? `\n• Ref: ${activeRef}` : '');
+
+      const quoteBtn = document.getElementById('btn-instant-quote');
+      const quoteLabel = document.getElementById('quote-btn-label');
+      quoteBtn.href = targetQuoteUrl;
+      quoteLabel.textContent = is2W
+        ? 'Get Instant 2-Wheeler Quote & Buy Policy'
+        : 'Get Instant 4-Wheeler Quote & Buy Policy';
+
+      document.getElementById('s-name').textContent = name;
+      document.getElementById('view-form').classList.add('hidden');
+      document.getElementById('view-success').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Lead saved! Tap below for Instant Quote.');
+    }
+
+    function openWhatsApp() {
+      window.open('https://wa.me/919910182157?text=' + encodeURIComponent(lastWAMsg), '_blank', 'noopener,noreferrer');
+    }
+
+    function resetForm() {
+      document.getElementById('quick-form').reset();
+      document.getElementById('view-success').classList.add('hidden');
+      document.getElementById('view-form').classList.remove('hidden');
+    }
+
+    function renderQR() {
+      const box = document.getElementById('qrcode-box');
+      const url = document.getElementById('qr-link').value.trim();
+      if (!url) return;
+      box.innerHTML = '';
+      qrRef = new QRCode(box, {
+        text: url,
+        width: 200,
+        height: 200,
+        colorDark: '#0b1e3b',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2500);
+    }
+  </script>
+</body>
+</html>
