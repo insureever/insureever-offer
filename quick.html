@@ -186,18 +186,18 @@
       <p id="s-subtext" class="text-sm text-slate-600">Your details are saved! Tap the button below to get your instant quote &amp; notify us on WhatsApp.</p>
 
       <div class="space-y-3 pt-2">
-        <!-- Single Merged Button: Opens Tata AIG Quote + WhatsApp Together -->
+        <!-- Primary Action: Directly opens Tata AIG Quote Page -->
         <button type="button" id="btn-merged-action" onclick="handleMergedAction()"
           class="w-full bg-gradient-to-r from-emerald-600 to-brand-royal hover:opacity-95 text-white font-extrabold text-sm py-4 px-4 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-shield-halved text-lg text-amber-300"></i>
-          <span id="quote-btn-label">Get Instant Quote &amp; Send on WhatsApp</span>
+          <span id="quote-btn-label">Get Instant Quote Now</span>
         </button>
 
         <p class="text-[11px] text-slate-500">
-          Direct link not opened?
-          <a id="fallback-quote-link" href="https://taig.in/TAGINS/c5440c6" target="_blank" rel="noopener noreferrer" class="text-brand-royal font-bold underline">Open Quote Page</a>
-          &bull;
+          Lead auto-saved to sheet. Optional manual notify:
           <button type="button" onclick="openWhatsApp()" class="text-emerald-700 font-bold underline">Open WhatsApp</button>
+          &bull;
+          <button type="button" onclick="copyLeadMessage()" class="text-brand-royal font-bold underline">Copy Summary</button>
         </p>
 
         <button type="button" onclick="resetForm()"
@@ -222,6 +222,61 @@
         </div>
       </div>
 
+      <!-- Referral Partner QR Generator (Quick Lead) -->
+      <div class="bg-white rounded-2xl border-2 border-amber-300 p-4 shadow-sm no-print space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold text-brand-navy">
+            <i class="fa-solid fa-handshake text-amber-600 mr-1.5"></i>Referral Partner QR Generator
+          </h3>
+          <span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">Partner Tracking</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input type="text" id="q-partner-name" placeholder="Partner Name (e.g. Arjun Gupta)"
+            class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-amber-400" />
+          <input type="tel" id="q-partner-mobile" maxlength="10" pattern="[0-9]{10}" placeholder="Partner WhatsApp (10-digit)"
+            class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-amber-400" />
+        </div>
+        <button type="button" onclick="generateQuickPartnerQR()"
+          class="w-full bg-amber-500 hover:bg-amber-600 text-brand-navy font-bold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Partner Quick QR
+        </button>
+
+        <div id="q-saved-partners-wrap" class="hidden pt-2 border-t border-amber-200 space-y-1.5">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-900">Saved Partners (Click to Load / Alert)</p>
+          <div id="q-saved-partners-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Partner-wise Quick Lead Summary -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm no-print space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs font-extrabold text-brand-navy">Partner-wise Quick Leads</h3>
+            <p class="text-[10px] text-slate-500">Tracked on this browser when a partner QR is used</p>
+          </div>
+          <button type="button" onclick="exportQuickPartnerCSV()"
+            class="bg-brand-royal hover:bg-brand-navy text-white font-bold text-[11px] px-3 py-1.5 rounded-lg transition">
+            Export CSV
+          </button>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-[11px]">
+            <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+              <tr>
+                <th class="py-1.5 px-2">Partner</th>
+                <th class="py-1.5 px-2 text-center">Leads</th>
+                <th class="py-1.5 px-2 text-center">Notify</th>
+              </tr>
+            </thead>
+            <tbody id="q-partner-report-tbody" class="divide-y divide-slate-100">
+              <tr>
+                <td colspan="3" class="py-2.5 px-2 text-center text-slate-400">No partner leads recorded yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div id="quick-poster" class="bg-white rounded-3xl border-4 border-brand-royal shadow-xl overflow-hidden text-center">
         <div class="p-6 border-b-2 border-amber-300/60">
           <svg viewBox="0 0 360 220" class="w-52 mx-auto h-auto" xmlns="http://www.w3.org/2000/svg">
@@ -238,6 +293,7 @@
           <p id="poster-headline" class="text-base font-extrabold text-brand-navy">
             Scan for Instant <span class="text-brand-royal">4-Wheeler &amp; 2-Wheeler</span> Insurance Quote!
           </p>
+          <div id="q-poster-partner-badge" class="hidden inline-block px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold"></div>
           <div class="inline-block p-4 bg-white border-2 border-slate-200 rounded-2xl shadow-inner">
             <div id="qrcode-box"></div>
           </div>
@@ -272,12 +328,17 @@
     let lastQuoteUrl = TAIG_4W_URL;
     let qrRef = null;
     let activeRef = "";
+    const QUICK_PARTNERS_KEY = "insureever_quick_partners_v1";
+    const QUICK_LEADS_KEY = "insureever_quick_leads_v1";
 
     document.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
       const refName = (params.get('ref') || '').trim();
       const refMob = (params.get('refmob') || '').replace(/\D/g, '').slice(-10);
-      if (refName || refMob) activeRef = `${refName || 'Partner'}${refMob ? ' (' + refMob + ')' : ''}`;
+      if (refName || refMob) {
+        activeRef = `${refName || 'Partner'}${refMob ? ' (' + refMob + ')' : ''}`;
+        saveQuickPartner(refName || 'Partner', refMob);
+      }
 
       // Pre-select 2W or 4W if scanned from dedicated QR (?v=2w or ?v=4w)
       const vMode = (params.get('v') || '').toLowerCase();
@@ -294,7 +355,188 @@
         ? (window.location.origin + window.location.pathname)
         : window.location.href.split('?')[0];
       document.getElementById('qr-link').value = base;
+      renderQuickPartners();
+      renderQuickPartnerReport();
     });
+
+    function getQuickBaseUrl() {
+      const raw = document.getElementById('qr-link').value.trim();
+      if (raw) {
+        try {
+          const parsed = new URL(raw);
+          return parsed.origin + parsed.pathname;
+        } catch (err) {}
+      }
+      return (window.location.origin && !window.location.origin.startsWith('null'))
+        ? (window.location.origin + window.location.pathname)
+        : window.location.href.split('?')[0];
+    }
+
+    function saveQuickPartner(name, mobile) {
+      try {
+        const cleanName = String(name || 'Partner').trim();
+        const cleanMob = String(mobile || '').replace(/\D/g, '').slice(-10);
+        const list = JSON.parse(localStorage.getItem(QUICK_PARTNERS_KEY) || '[]');
+        const key = `${cleanName.toLowerCase()}|${cleanMob}`;
+        const filtered = list.filter(p => `${String(p.name || '').toLowerCase()}|${p.mobile || ''}` !== key);
+        filtered.unshift({ name: cleanName, mobile: cleanMob });
+        localStorage.setItem(QUICK_PARTNERS_KEY, JSON.stringify(filtered.slice(0, 50)));
+        renderQuickPartners();
+      } catch (err) {}
+    }
+
+    function generateQuickPartnerQR() {
+      const nameInput = document.getElementById('q-partner-name');
+      const mobInput = document.getElementById('q-partner-mobile');
+      const pName = (nameInput?.value || '').trim();
+      const pMob = (mobInput?.value || '').replace(/\D/g, '').slice(-10);
+      if (!pName) {
+        showToast('Please enter Partner Name.');
+        return;
+      }
+      const base = getQuickBaseUrl();
+      const partnerUrl = `${base}?ref=${encodeURIComponent(pName)}${pMob ? '&refmob=' + encodeURIComponent(pMob) : ''}`;
+      document.getElementById('qr-link').value = partnerUrl;
+      activeRef = `${pName}${pMob ? ' (' + pMob + ')' : ''}`;
+      saveQuickPartner(pName, pMob);
+      updatePosterPartnerBadge(pName, pMob);
+      renderQR();
+      showToast(`Partner QR ready for ${pName}`);
+    }
+
+    function loadQuickPartnerQR(name, mobile) {
+      document.getElementById('q-partner-name').value = name || '';
+      document.getElementById('q-partner-mobile').value = mobile || '';
+      const base = getQuickBaseUrl();
+      const partnerUrl = `${base}?ref=${encodeURIComponent(name)}${mobile ? '&refmob=' + encodeURIComponent(mobile) : ''}`;
+      document.getElementById('qr-link').value = partnerUrl;
+      activeRef = `${name || 'Partner'}${mobile ? ' (' + mobile + ')' : ''}`;
+      updatePosterPartnerBadge(name, mobile);
+      renderQR();
+      showToast(`Loaded QR for ${name}`);
+    }
+
+    function updatePosterPartnerBadge(name, mobile) {
+      const badge = document.getElementById('q-poster-partner-badge');
+      if (!badge) return;
+      if (name || mobile) {
+        badge.textContent = `Partner: ${name || 'Partner'}${mobile ? ' (' + mobile + ')' : ''}`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderQuickPartners() {
+      const wrap = document.getElementById('q-saved-partners-wrap');
+      const listEl = document.getElementById('q-saved-partners-list');
+      if (!wrap || !listEl) return;
+      try {
+        const list = JSON.parse(localStorage.getItem(QUICK_PARTNERS_KEY) || '[]');
+        if (!list.length) {
+          wrap.classList.add('hidden');
+          return;
+        }
+        wrap.classList.remove('hidden');
+        listEl.innerHTML = list.map(p => {
+          const safeName = String(p.name || 'Partner').replace(/'/g, "\\'");
+          const safeMob = String(p.mobile || '').replace(/\D/g, '');
+          return `<div class="inline-flex items-center gap-1 rounded-lg bg-amber-100 border border-amber-300 p-0.5">
+            <button type="button" onclick="loadQuickPartnerQR('${safeName}','${safeMob}')"
+              class="px-2 py-1 rounded-md hover:bg-amber-200 text-amber-950 text-[11px] font-bold transition">
+              ${p.name}${safeMob ? ' (' + safeMob + ')' : ''}
+            </button>
+            ${safeMob ? `<button type="button" onclick="notifyQuickPartnerWA('${safeName}','${safeMob}',1)"
+              class="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition">
+              Alert
+            </button>` : ''}
+          </div>`;
+        }).join('');
+      } catch (err) {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function saveQuickLeadLocally(payload) {
+      try {
+        const existing = JSON.parse(localStorage.getItem(QUICK_LEADS_KEY) || '[]');
+        existing.push(payload);
+        localStorage.setItem(QUICK_LEADS_KEY, JSON.stringify(existing));
+        renderQuickPartnerReport();
+      } catch (err) {}
+    }
+
+    function getQuickPartnerRows() {
+      try {
+        const leads = JSON.parse(localStorage.getItem(QUICK_LEADS_KEY) || '[]');
+        const map = new Map();
+        leads.forEach(l => {
+          const refLabel = (l.referredBy && l.referredBy !== 'Quick Quote QR (Direct)') ? l.referredBy : '';
+          if (!refLabel) return;
+          const mobMatch = refLabel.match(/(\d{10})/);
+          const row = map.get(refLabel) || { partner: refLabel, mobile: mobMatch ? mobMatch[1] : '', leads: 0 };
+          row.leads += 1;
+          map.set(refLabel, row);
+        });
+        return Array.from(map.values()).sort((a, b) => b.leads - a.leads);
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function notifyQuickPartnerWA(partnerLabel, mobile, count) {
+      const cleanMob = String(mobile || '').replace(/\D/g, '').slice(-10);
+      if (!cleanMob) {
+        showToast('Partner WhatsApp number missing.');
+        return;
+      }
+      const msg =
+        `Hello *${partnerLabel}*!\n` +
+        `Total Quick Quote Leads via your QR: *${count}*\n` +
+        `Lead incentive: Rs. 5/- per lead (Rs. 50/- commission if matured in 7 days).\n` +
+        `- Team *INSUREEVER* (9910182157)`;
+      window.open(`https://wa.me/91${cleanMob}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function renderQuickPartnerReport() {
+      const tbody = document.getElementById('q-partner-report-tbody');
+      if (!tbody) return;
+      const rows = getQuickPartnerRows();
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="3" class="py-2.5 px-2 text-center text-slate-400">No partner leads recorded yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(r => {
+        const safeLabel = String(r.partner || '').replace(/'/g, "\\'");
+        const safeMob = String(r.mobile || '').replace(/\D/g, '');
+        return `<tr>
+          <td class="py-1.5 px-2 font-semibold text-brand-navy">${r.partner}</td>
+          <td class="py-1.5 px-2 text-center font-bold text-brand-royal">${r.leads}</td>
+          <td class="py-1.5 px-2 text-center">
+            ${safeMob ? `<button type="button" onclick="notifyQuickPartnerWA('${safeLabel}','${safeMob}',${r.leads})"
+              class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold px-2 py-1 rounded-md">Alert</button>` : '<span class="text-slate-400">-</span>'}
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function exportQuickPartnerCSV() {
+      const rows = getQuickPartnerRows();
+      if (!rows.length) {
+        showToast('No partner leads to export.');
+        return;
+      }
+      const esc = (v) => '"' + String(v || '').replace(/"/g, '""') + '"';
+      const lines = [['Partner', 'Quick Leads'].map(esc).join(','), ...rows.map(r => [r.partner, r.leads].map(esc).join(','))];
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'INSUREEVER_Quick_Partner_Leads.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('Partner CSV downloaded.');
+    }
 
     function setQRPreset(mode) {
       const base = (window.location.origin && !window.location.origin.startsWith('null'))
@@ -386,6 +628,7 @@
           body: JSON.stringify(payload)
         }).catch(() => {});
       }
+      saveQuickLeadLocally(payload);
 
       lastWAMsg =
         `Hello INSUREEVER Team!\nNew Instant Quote Lead:\n` +
@@ -397,8 +640,8 @@
       const quoteLabel = document.getElementById('quote-btn-label');
       if (fallbackQuoteLink) fallbackQuoteLink.href = targetQuoteUrl;
       quoteLabel.textContent = is2W
-        ? 'Get 2-Wheeler Quote & Notify on WhatsApp'
-        : 'Get 4-Wheeler Quote & Notify on WhatsApp';
+        ? 'Get Instant 2-Wheeler Quote'
+        : 'Get Instant 4-Wheeler Quote';
 
       document.getElementById('s-name').textContent = name;
       document.getElementById('view-form').classList.add('hidden');
@@ -408,16 +651,25 @@
     }
 
     function handleMergedAction() {
-      // 1. Open WhatsApp with pre-filled lead details in a new tab
-      if (lastWAMsg) {
-        window.open('https://wa.me/919910182157?text=' + encodeURIComponent(lastWAMsg), '_blank', 'noopener,noreferrer');
-      }
-      // 2. Navigate to the Tata AIG 2W / 4W Quote page
+      // Primary flow: go straight to Tata AIG 2W / 4W Quote page without forcing WhatsApp first
       if (lastQuoteUrl) {
-        setTimeout(() => {
-          window.location.href = lastQuoteUrl;
-        }, 350);
+        window.location.href = lastQuoteUrl;
       }
+    }
+
+    function copyLeadMessage() {
+      if (!lastWAMsg) return;
+      const ta = document.createElement('textarea');
+      ta.value = lastWAMsg;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Lead summary copied!');
+      } catch (err) {
+        showToast('Copy failed.', true);
+      }
+      document.body.removeChild(ta);
     }
 
     function openWhatsApp() {
@@ -433,21 +685,34 @@
     function renderQR() {
       const box = document.getElementById('qrcode-box');
       const url = document.getElementById('qr-link').value.trim();
-      if (!url) return;
+      if (!url || !box) return;
       box.innerHTML = '';
-      qrRef = new QRCode(box, {
-        text: url,
-        width: 200,
-        height: 200,
-        colorDark: '#0b1e3b',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.H
-      });
+      try {
+        if (typeof QRCode === 'function') {
+          qrRef = new QRCode(box, {
+            text: url,
+            width: 200,
+            height: 200,
+            colorDark: '#0b1e3b',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.H
+          });
+        } else {
+          const img = document.createElement('img');
+          img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(url);
+          img.alt = 'QR Code';
+          img.className = 'w-[200px] h-[200px] mx-auto';
+          box.appendChild(img);
+        }
+      } catch (err) {
+        showToast('QR render failed.', true);
+      }
     }
 
-    function showToast(msg) {
+    function showToast(msg, isError = false) {
       const t = document.getElementById('toast');
       document.getElementById('toast-text').textContent = msg;
+      t.classList.toggle('bg-rose-900', Boolean(isError));
       t.classList.remove('hidden');
       setTimeout(() => t.classList.add('hidden'), 2500);
     }
