@@ -175,28 +175,28 @@
           <i class="fa-solid fa-bolt text-amber-300"></i> Save &amp; Proceed to Instant Quote
         </button>
       </form>
-    </section>
-
-    <!-- VIEW 2: THANK YOU + DIRECT TATA AIG QUOTE LINK & WHATSAPP -->
+    <!-- VIEW 2: THANK YOU + MERGED QUOTE & WHATSAPP ACTION -->
     <section id="view-success" class="hidden bg-white rounded-3xl border border-slate-200 p-6 shadow-md text-center space-y-4">
       <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mx-auto">
         <i class="fa-solid fa-circle-check"></i>
       </div>
       <h2 class="text-2xl font-extrabold text-brand-navy">Thank You, <span id="s-name" class="text-brand-royal"></span>!</h2>
-      <p id="s-subtext" class="text-sm text-slate-600">Your details are saved! Click below to view your instant policy quote or send details on WhatsApp.</p>
+      <p id="s-subtext" class="text-sm text-slate-600">Your details are saved! Tap the button below to get your instant quote &amp; notify us on WhatsApp.</p>
 
       <div class="space-y-3 pt-2">
-        <!-- Direct Tata AIG 4W / 2W Quote Button -->
-        <a id="btn-instant-quote" href="https://taig.in/TAGINS/c5440c6" target="_blank" rel="noopener noreferrer"
-          class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:opacity-95 text-brand-navy font-extrabold text-sm py-4 px-4 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
-          <i class="fa-solid fa-shield-halved text-lg"></i> <span id="quote-btn-label">Get Instant 4-Wheeler Quote &amp; Buy Policy</span>
-        </a>
-
-        <!-- Send Lead to Advisor WhatsApp -->
-        <button type="button" onclick="openWhatsApp()"
-          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-3.5 rounded-xl shadow transition flex items-center justify-center gap-2">
-          <i class="fa-brands fa-whatsapp text-xl"></i> Send My Details on WhatsApp (9910182157)
+        <!-- Single Merged Button: Opens Tata AIG Quote + WhatsApp Together -->
+        <button type="button" id="btn-merged-action" onclick="handleMergedAction()"
+          class="w-full bg-gradient-to-r from-emerald-600 to-brand-royal hover:opacity-95 text-white font-extrabold text-sm py-4 px-4 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-shield-halved text-lg text-amber-300"></i>
+          <span id="quote-btn-label">Get Instant Quote &amp; Send on WhatsApp</span>
         </button>
+
+        <p class="text-[11px] text-slate-500">
+          Direct link not opened?
+          <a id="fallback-quote-link" href="https://taig.in/TAGINS/c5440c6" target="_blank" rel="noopener noreferrer" class="text-brand-royal font-bold underline">Open Quote Page</a>
+          &bull;
+          <button type="button" onclick="openWhatsApp()" class="text-emerald-700 font-bold underline">Open WhatsApp</button>
+        </p>
 
         <button type="button" onclick="resetForm()"
           class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs py-3 rounded-xl transition">
@@ -267,6 +267,7 @@
     const TAIG_2W_URL = "https://taig.in/TAGINS/7aed867";
 
     let lastWAMsg = "";
+    let lastQuoteUrl = TAIG_4W_URL;
     let qrRef = null;
     let activeRef = "";
 
@@ -355,6 +356,7 @@
 
       const is2W = vehicleType === '2-Wheeler';
       const targetQuoteUrl = is2W ? TAIG_2W_URL : TAIG_4W_URL;
+      lastQuoteUrl = targetQuoteUrl;
 
       const payload = {
         timestamp: new Date().toLocaleString('en-IN'),
@@ -389,18 +391,31 @@
         `• Renewal Month: ${renewalMonth}\n• Need: ${interests}` +
         (activeRef ? `\n• Ref: ${activeRef}` : '');
 
-      const quoteBtn = document.getElementById('btn-instant-quote');
+      const fallbackQuoteLink = document.getElementById('fallback-quote-link');
       const quoteLabel = document.getElementById('quote-btn-label');
-      quoteBtn.href = targetQuoteUrl;
+      if (fallbackQuoteLink) fallbackQuoteLink.href = targetQuoteUrl;
       quoteLabel.textContent = is2W
-        ? 'Get Instant 2-Wheeler Quote & Buy Policy'
-        : 'Get Instant 4-Wheeler Quote & Buy Policy';
+        ? 'Get 2-Wheeler Quote & Notify on WhatsApp'
+        : 'Get 4-Wheeler Quote & Notify on WhatsApp';
 
       document.getElementById('s-name').textContent = name;
       document.getElementById('view-form').classList.add('hidden');
       document.getElementById('view-success').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       showToast('Lead saved! Tap below for Instant Quote.');
+    }
+
+    function handleMergedAction() {
+      // 1. Open WhatsApp with pre-filled lead details in a new tab
+      if (lastWAMsg) {
+        window.open('https://wa.me/919910182157?text=' + encodeURIComponent(lastWAMsg), '_blank', 'noopener,noreferrer');
+      }
+      // 2. Navigate to the Tata AIG 2W / 4W Quote page
+      if (lastQuoteUrl) {
+        setTimeout(() => {
+          window.location.href = lastQuoteUrl;
+        }, 350);
+      }
     }
 
     function openWhatsApp() {
